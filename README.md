@@ -87,6 +87,36 @@ npm run dev
 
 ---
 
+## Web installer for Node.js hosting (no PHP, no Docker)
+
+Run the installer service once:
+
+```bash
+node installer/server.mjs
+```
+
+Then open:
+
+```text
+http://127.0.0.1:8787
+```
+
+What it does automatically from the browser UI:
+
+- asks for DB credentials and install path
+- writes `back/.env`
+- installs dependencies (`front` + `back`)
+- builds frontend (`VITE_API_URL=/api`)
+- copies built frontend to `back/public` (single runtime directory)
+- runs migrations + seed
+- builds backend
+- optionally starts backend process automatically
+- shows live logs/errors in the page
+
+This avoids the common shared-hosting issue where frontend/backend live in different folders and hosting rewrites show only static HTML.
+
+---
+
 
 ## Tech stack
 
