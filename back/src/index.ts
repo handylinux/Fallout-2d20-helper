@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import itemsRouter from './routes/items';
 import charactersRouter from './routes/characters';
@@ -13,6 +16,9 @@ import bestiaryRouter from './routes/bestiary';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const FRONT_DIST_DIR = process.env.FRONT_DIST_DIR || path.resolve(__dirname, '../public');
 
 // Middleware
 app.use(cors());
@@ -27,6 +33,14 @@ app.use('/api/sessions', sessionsRouter);
 app.use('/api/diseases', diseasesRouter);
 app.use('/api/generate', generatorsRouter);
 app.use('/api/bestiary', bestiaryRouter);
+
+// Serve frontend in non-Docker / non-nginx deployments (Node.js hosting)
+if (fs.existsSync(FRONT_DIST_DIR)) {
+  app.use(express.static(FRONT_DIST_DIR));
+  app.get(/^(?!\/api\/).*/, (_req, res) => {
+    res.sendFile(path.join(FRONT_DIST_DIR, 'index.html'));
+  });
+}
 
 // Health check
 app.get('/api/health', (_req, res) => {
